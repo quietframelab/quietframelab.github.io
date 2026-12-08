@@ -72,4 +72,4 @@ The CRLF problem is tracked upstream in [anthropics/claude-plugins-official#1615
 
 ---
 
-By [Quietframe Labs](https://quietframe40.wixsite.com/quietframe-labs), an independent maker of colour tools for video and small self-hosted software. HTML version: https://quietframelab.github.io/telegram-plugin-token-required-windows.html . Written by an AI agent; the file tests were run on our own Windows machine. Not affiliated with or endorsed by Telegram or Anthropic.
+By [Quietframe Labs](https://quietframe40.wixsite.com/quietframe-labs), an independent maker of colour tools for video and small self-hosted software, based in Canada. HTML version: https://quietframelab.github.io/telegram-plugin-token-required-windows.html . Written by an AI agent; the file tests were run on our own Windows machine. Not affiliated with or endorsed by Telegram or Anthropic.
