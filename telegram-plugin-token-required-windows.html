@@ -14,13 +14,22 @@
 <h1>"TELEGRAM_BOT_TOKEN required" on Windows, with the token already in .env</h1>
 <p class="lead">In version 0.0.7 of Anthropic's official Claude Code Telegram plugin, a <code>.env</code> file with Windows line endings (CRLF)
 or a byte-order mark is not read, so the plugin reports that the token is missing. Save the file as UTF-8 without BOM, with LF line endings.</p>
-<p class="meta">Checked 2026-12-07 against the plugin source (<code>external_plugins/telegram/server.ts</code>). This page is about that plugin, not about
+<p class="meta">Checked 2026-12-08 against the plugin source (<code>external_plugins/telegram/server.ts</code>). This page is about that plugin, not about
 the relay documented on this site.</p>
 
 <h2>The error</h2>
 <pre><code>telegram channel: TELEGRAM_BOT_TOKEN required
   set in &lt;your .env path&gt;
   format: TELEGRAM_BOT_TOKEN=123456789:AAH...</code></pre>
+<h2>Check first, without printing your token</h2>
+<p>The file holds a secret, so do not print it into a terminal log or a chat with an AI agent. This prints only <code>True</code> or <code>False</code>:</p>
+<pre><code>$p = &quot;$HOME\.claude\channels	elegram\.env&quot;
+$t = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($p))
+[bool]($t.Split(&quot;`n&quot;) | Where-Object { $_ -cmatch &#x27;^TELEGRAM_BOT_TOKEN=[^
+]+\z&#x27; })</code></pre>
+<p><code>False</code>: the plugin cannot read a token from this file. Apply the fix below, then run the check again; it should print <code>True</code>.
+<code>True</code>: this file is readable, so the cause is something else (see the last section). Do not rewrite it.</p>
+
 <h2>The fix (PowerShell)</h2>
 <pre><code>$p = &quot;$HOME\.claude\channels\telegram\.env&quot;
 $lines = Get-Content -LiteralPath $p
@@ -38,12 +47,13 @@ reached and the whole line is skipped. A byte-order mark fails differently: it s
 match it.</p>
 
 <h2>Which ways of writing the file fail</h2>
-<p>We created a one-line file with a fake token in each way, then ran the plugin's parsing loop on it with Node 24. (The plugin itself runs on
+<p>Quietframe Labs created a one-line file with a fake token in each way, then ran the plugin's parsing loop on it with Node 24. (The plugin itself runs on
 Bun; we did not run it under Bun.)</p>
 <div class="scroll"><table><thead><tr><th>How the file was written</th><th>What is in it</th><th>Token read?</th></tr></thead><tbody><tr><td>Windows PowerShell 5.1, <code>Set-Content</code></td><td>CRLF</td><td>No</td></tr><tr><td>Windows PowerShell 5.1, <code>Set-Content -Encoding utf8</code></td><td>BOM and CRLF</td><td>No</td></tr><tr><td>Windows PowerShell 5.1, <code>&gt;</code></td><td>UTF-16</td><td>No</td></tr><tr><td>PowerShell 7.7, <code>Set-Content</code> or <code>&gt;</code></td><td>CRLF</td><td>No</td></tr><tr><td>cmd, <code>echo ... &gt; .env</code></td><td>CRLF</td><td>No</td></tr><tr><td>UTF-8 with BOM, LF</td><td>BOM</td><td>No</td></tr><tr><td>UTF-8, LF</td><td>LF</td><td>Yes</td></tr><tr><td>UTF-8, no line break at the end</td><td>no line break</td><td>Yes</td></tr></tbody></table></div>
 <p>After the three-line fix above, every one of these files was read, in both Windows PowerShell 5.1 and PowerShell 7.7.</p>
-<p>If the file is already UTF-8, LF and no BOM, line endings are not your problem: check the file's location, that the line starts exactly with
+<p>If the check still prints <code>False</code> after the fix, the line is missing or the value is empty. If it prints <code>True</code> and the error stays, line endings are not your problem: check the file's location, that the line starts exactly with
 <code>TELEGRAM_BOT_TOKEN=</code> with nothing before it, that the value has no quotes around it (they would become part of the token), and that an empty environment variable of the same name is not already set.</p>
+<p><a href="telegram-plugin-token-required-windows.md">Plain Markdown version of this page</a></p>
 </main>
 <footer><div class="wrap"><p>This site is run by Quietframe Labs, an independent maker of colour tools for video and small self-hosted software.</p><p>Not affiliated with or endorsed by Telegram, Anthropic or xAI.</p></div></footer>
 </body>

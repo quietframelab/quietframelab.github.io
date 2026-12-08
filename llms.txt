@@ -1,0 +1,10 @@
+# Telegram Multi-Agent Relay docs (Quietframe Labs)
+
+> Documentation for a self-hosted Telegram relay, and a fix for Anthropic's official Telegram plugin on Windows.
+
+## Pages
+- [TELEGRAM_BOT_TOKEN required on Windows: check and fix](https://quietframelab.github.io/telegram-plugin-token-required-windows.md): CRLF, BOM or UTF-16 in .env; includes a check that does not print the token. Not about the relay.
+- [Install](https://quietframelab.github.io/install.html): set up the relay.
+- [Configuration](https://quietframelab.github.io/configuration.html): settings.
+- [FAQ and error messages](https://quietframelab.github.io/faq.html): silent bot, 409, 401.
+- [Source code, MIT](https://github.com/quietframelab/telegram-multi-agent-relay)
