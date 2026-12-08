@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>config.toml reference - Telegram Multi-Agent Relay</title>
+<meta name="description" content="Every config.toml key of Telegram Multi-Agent Relay with its default: access lists, backends, limits, switchboard, storage.">
+<link rel="canonical" href="https://quietframelab.github.io/configuration.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a class="site" href="index.html">Telegram Multi-Agent Relay docs</a><a href="install.html">Install</a><a href="configuration.html">Configuration</a><a href="telegram-plugin-token-required-windows.html">Token error</a><a href="faq.html">FAQ</a></div></header>
+<main class="wrap">
+<h1>Configuration reference</h1>
+<p class="lead">All settings live in <code>config.toml</code>. Secrets do not: they come from environment variables or from a
+<code>.env</code> file next to it. An unknown section, a misspelt key or a wrong value type stops the program with a message.</p>
+<p class="meta">Read from the version 0.1 source on 2026-12-08.</p>
+<h2>Secrets</h2>
+<div class="scroll"><table><thead><tr><th>Key and default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>TELEGRAM_BOT_TOKEN</code><br><span class="meta">default <code>none</code></span></td><td>Bot token from @BotFather.</td></tr><tr><td><code>ANTHROPIC_API_KEY</code><br><span class="meta">default <code>none</code></span></td><td>Only for the api backend.</td></tr></tbody></table></div>
+<p>An environment variable wins over <code>.env</code>. If you run two bots, leave <code>TELEGRAM_BOT_TOKEN</code> unset in the environment.</p>
+<h2>[bot] and [access]</h2>
+<div class="scroll"><table><thead><tr><th>Key and default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>username</code><br><span class="meta">default <code>your_relay_bot</code></span></td><td>[bot] Your bot's username, without @.</td></tr><tr><td><code>owner_id</code><br><span class="meta">default <code>0</code></span></td><td>[access] Your numeric id. Filled in by setup.</td></tr><tr><td><code>allowed_user_ids</code><br><span class="meta">default <code>[]</code></span></td><td>[access] Other people, by numeric id.</td></tr><tr><td><code>allowed_chat_ids</code><br><span class="meta">default <code>[]</code></span></td><td>[access] Groups the relay may serve. Added by setup --group.</td></tr><tr><td><code>peer_bots</code><br><span class="meta">default <code>[]</code></span></td><td>[access] Usernames of bots allowed to talk in those groups. Added by setup --peer.</td></tr></tbody></table></div>
+<h2>[chat]</h2>
+<div class="scroll"><table><thead><tr><th>Key and default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>backend</code><br><span class="meta">default <code>echo</code></span></td><td>In a new config file. If you delete the line, the program uses api.</td></tr><tr><td><code>model</code><br><span class="meta">default <code>claude-haiku-5-5</code></span></td><td>Model name sent to the backend.</td></tr><tr><td><code>effort</code><br><span class="meta">default <code>low</code></span></td><td>API backend only. Set "" for models that do not accept it.</td></tr><tr><td><code>max_tokens</code><br><span class="meta">default <code>2000</code></span></td><td>Length limit for an API answer.</td></tr><tr><td><code>context_messages</code><br><span class="meta">default <code>30</code></span></td><td>Recent messages kept per chat as context.</td></tr><tr><td><code>timeout_seconds</code><br><span class="meta">default <code>90</code></span></td><td>Wait for one model answer.</td></tr><tr><td><code>system_prompt_file</code><br><span class="meta">default <code>&quot;&quot;</code></span></td><td>Your prompt for people, path relative to config.toml.</td></tr><tr><td><code>bot_prompt_file</code><br><span class="meta">default <code>&quot;&quot;</code></span></td><td>Your prompt for other bots.</td></tr></tbody></table></div>
+<h3>Choosing a backend</h3>
+<div class="scroll"><table><thead><tr><th>Backend</th><th>Serves</th><th>Needs</th></tr></thead><tbody><tr><td><code>echo</code></td><td>anyone allowed</td><td>nothing; no model</td></tr><tr><td><code>api</code></td><td>you, other people, groups, bots</td><td>an Anthropic API key, billed to your API account</td></tr><tr><td><code>cli</code></td><td>you, private chat only</td><td>a signed-in <code>claude</code> command; the program refuses to start if anyone else is configured</td></tr></tbody></table></div>
+<p>With <code>cli</code>, the model could still see the account email address, the operating system and a temporary folder path containing the
+OS user name, although <code>CLAUDE.md</code>, memory and tools were kept out (checked with Claude Code 2.1.337 on Windows).</p>
+<h2>[limits]</h2>
+<div class="scroll"><table><thead><tr><th>Key and default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>human_calls_per_hour</code><br><span class="meta">default <code>60</code></span></td><td>Model calls triggered by people.</td></tr><tr><td><code>bot_replies_per_hour</code><br><span class="meta">default <code>20</code></span></td><td>Replies to other bots.</td></tr><tr><td><code>bot_min_gap_seconds</code><br><span class="meta">default <code>10</code></span></td><td>Shortest gap between bot replies.</td></tr><tr><td><code>max_bot_rounds</code><br><span class="meta">default <code>4</code></span></td><td>Bot replies in a chat before a person must speak again.</td></tr><tr><td><code>notify_per_hour</code><br><span class="meta">default <code>10</code></span></td><td>Private notices to you about queued requests; 0 turns them off.</td></tr></tbody></table></div>
+<h2>[switchboard]</h2>
+<p>Carries a message between two listed bots that cannot see each other. Not tried on live Telegram.</p>
+<div class="scroll"><table><thead><tr><th>Key and default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>enabled</code><br><span class="meta">default <code>false</code></span></td><td>Turn forwarding on.</td></tr><tr><td><code>direct_bots</code><br><span class="meta">default <code>[]</code></span></td><td>Bots that already see the others; skipped.</td></tr><tr><td><code>per_hour</code><br><span class="meta">default <code>12</code></span></td><td>Forwarded posts per hour.</td></tr><tr><td><code>min_gap_seconds</code><br><span class="meta">default <code>5</code></span></td><td>Shortest gap between forwards.</td></tr><tr><td><code>max_depth</code><br><span class="meta">default <code>3</code></span></td><td>Longest reply chain it carries.</td></tr></tbody></table></div>
+<h2>[storage]</h2>
+<div class="scroll"><table><thead><tr><th>Key and default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>data_dir</code><br><span class="meta">default <code>data</code></span></td><td>Database and audit log. Use a local folder, not a cloud-synced one.</td></tr></tbody></table></div>
+<h2>[messages]</h2>
+<p>Replaces the fixed replies: <code>queued</code>, <code>also_queued</code>, <code>failed</code>, <code>start</code>, <code>busy</code> and
+<code>notify</code>. <code>queued</code> and <code>also_queued</code> may use <code>{id}</code>; <code>notify</code> may use <code>{id}</code>
+and <code>{who}</code>.</p>
+<h2>A group with two other bots</h2>
+<pre><code>[access]
+allowed_chat_ids = [-1001234567890]
+peer_bots = [&quot;alpha_bot&quot;, &quot;beta_bot&quot;]
+
+[chat]
+backend = &quot;api&quot;</code></pre>
+</main>
+<footer><div class="wrap"><p>This site is run by QuietFrame Labs, an independent maker of colour tools for video and small self-hosted software.</p><p>Not affiliated with or endorsed by Telegram, Anthropic or xAI.</p></div></footer>
+</body>
+</html>

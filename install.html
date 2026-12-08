@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install Telegram Multi-Agent Relay</title>
+<meta name="description" content="Install and first run: Python 3.11, offline demo, bot token, one setup command, owner link, doctor check.">
+<link rel="canonical" href="https://quietframelab.github.io/install.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a class="site" href="index.html">Telegram Multi-Agent Relay docs</a><a href="install.html">Install</a><a href="configuration.html">Configuration</a><a href="telegram-plugin-token-required-windows.html">Token error</a><a href="faq.html">FAQ</a></div></header>
+<main class="wrap">
+<h1>Install and first run</h1>
+<p class="lead">You need Python 3.11 or newer and no extra packages. You can watch the safety gates work before creating a bot or any key.</p>
+<p class="meta">Checked 2026-12-08 on Windows with Python 3.11: demo, setup, doctor and run, with two new bots on live Telegram.</p>
+
+<h2>1. Get the code</h2>
+<pre><code>git clone https://github.com/quietframelab/telegram-multi-agent-relay.git
+cd telegram-multi-agent-relay</code></pre>
+<h2>2. Run the offline demo</h2>
+<pre><code>python -m relay demo</code></pre>
+<p>It uses a fake Telegram and no model. Part of the output:</p>
+<pre><code>A stranger sends a private message (expect: silence)
+   in: hi
+   (nothing sent: ignored)
+
+The owner says hello in private (expect: a reply)
+   in: hello
+   bot sends: echo: hello</code></pre>
+<h2>3. Run setup once</h2>
+<pre><code>python -m relay setup</code></pre>
+<p>With no token yet, it creates <code>config.toml</code> and an empty <code>.env</code> and stops.</p>
+<h2>4. Add the token</h2>
+<p>Create a new bot with Telegram's @BotFather (<code>/newbot</code>). Use one that nothing else is reading, because a token can have only one
+receiver. Put the token in <code>.env</code>:</p>
+<pre><code>TELEGRAM_BOT_TOKEN=put-your-token-here</code></pre>
+<p>The relay accepts Windows line endings and a UTF-8 byte-order mark in this file. It rejects UTF-16 and says so. Keep the file out of
+commits and chats.</p>
+<h2>5. Run setup again and become the owner</h2>
+<pre><code>python -m relay setup</code></pre>
+<p>It reads the bot's username from Telegram and prints a link. Open the link in your own Telegram and press Start within five minutes. Your
+numeric id is written to <code>config.toml</code>. It finishes with the <code>doctor</code> check, which marks each line OK, WARN or FAIL.</p>
+<h2>6. Start</h2>
+<pre><code>python -m relay run</code></pre>
+<p>A new config answers with <code>backend = "echo"</code>, which repeats your message and calls no model. Once that works, choose a real
+backend in <a href="configuration.html">Configuration</a>.</p>
+<p>The relay runs only while this command is running. Nothing restarts it after a crash or reboot.</p>
+<h2>A group and other bots</h2>
+<p>Stop the relay, then:</p>
+<pre><code>python -m relay setup --group --peer @other_agent_bot</code></pre>
+<p><code>--group</code> turns the bot's privacy mode off and prints a link that adds it to a group you choose. <code>--peer</code> allows that
+bot and turns Bot-to-Bot Communication Mode on for yours. Both settings are changed through the Bot API.</p>
+</main>
+<footer><div class="wrap"><p>This site is run by QuietFrame Labs, an independent maker of colour tools for video and small self-hosted software.</p><p>Not affiliated with or endorsed by Telegram, Anthropic or xAI.</p></div></footer>
+</body>
+</html>

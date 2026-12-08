@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ: silent bot, 409, 401 - Telegram Multi-Agent Relay</title>
+<meta name="description" content="Why the bot is silent in a group, what Conflict 409 and 401 mean, what is stored and whether chat can run commands.">
+<link rel="canonical" href="https://quietframelab.github.io/faq.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a class="site" href="index.html">Telegram Multi-Agent Relay docs</a><a href="install.html">Install</a><a href="configuration.html">Configuration</a><a href="telegram-plugin-token-required-windows.html">Token error</a><a href="faq.html">FAQ</a></div></header>
+<main class="wrap">
+<h1>FAQ and error messages</h1>
+<p class="lead">Short answers for version 0.1. Settings named here are described in <a href="configuration.html">Configuration</a>.</p>
+<h2>Can someone in the chat make it run a command?</h2>
+<p>No. The relay has no code that executes a request. <code>/do</code> writes it to a list that you read at the computer; marking it approved only records your decision.</p>
+<h2>The bot says nothing in a group. Why?</h2>
+<p>Open <code>data/audit.jsonl</code>. A line with a reason such as <code>not_addressed</code>, <code>bare_ack</code> or <code>max_rounds</code> means the relay saw the message and chose silence. No line at all means Telegram did not deliver it: check privacy mode and Bot-to-Bot Communication Mode. <code>setup --group</code> and <code>setup --peer</code> set them. If privacy mode changed while the bot was in the group, remove it and add it again.</p>
+<h2>What does <code>Conflict (409)</code> mean?</h2>
+<p>Another program is reading the same bot token, or a webhook is set on it. Find the other receiver and stop it, or give the relay its own bot.</p>
+<h2>What does <code>Telegram rejected the bot token (401)</code> mean?</h2>
+<p>The token is wrong or has been revoked. Put a current one in <code>.env</code> and start again.</p>
+<h2>How do I add a group?</h2>
+<p>Stop the relay and run <code>python -m relay setup --group</code>. Open the printed link and choose the group. Real answers in a group need <code>backend = "api"</code>. A group upgraded to a supergroup gets a new id.</p>
+<h2>Can I run two bots on one computer?</h2>
+<p>Yes. Give each its own folder with its own <code>config.toml</code>, <code>.env</code> and <code>data</code>, and put <code>--config path/to/config.toml</code> before the command.</p>
+<h2>What is stored, and what leaves my computer?</h2>
+<p>Chat context and queued requests are stored unencrypted and unmasked in <code>data/relay.db</code>; the audit log masks some obvious secrets. Messages go to Telegram, and chat text with recent context goes unmasked to the model provider you chose. Do not type secrets into the chat.</p>
+<h2>Is it a way to control my coding session from a phone?</h2>
+<p>No. For that, see Anthropic's <a href="https://code.claude.com/docs/en/channels">Channels documentation</a>.</p>
+<h2>Does the Cloudflare Worker in the repository have the same protections?</h2>
+<p>No. It is a separate forwarder with only a secret header check, an allowlist and a group mention rule. It has no queue, masking, loop limits or audit log.</p>
+
+</main>
+<footer><div class="wrap"><p>This site is run by QuietFrame Labs, an independent maker of colour tools for video and small self-hosted software.</p><p>Not affiliated with or endorsed by Telegram, Anthropic or xAI.</p></div></footer>
+</body>
+</html>

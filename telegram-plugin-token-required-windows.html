@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TELEGRAM_BOT_TOKEN required on Windows: CRLF and BOM fix</title>
+<meta name="description" content="Claude Code Telegram plugin says TELEGRAM_BOT_TOKEN required although .env has it: CRLF or a BOM stops it being read. Fix and test table.">
+<link rel="canonical" href="https://quietframelab.github.io/telegram-plugin-token-required-windows.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a class="site" href="index.html">Telegram Multi-Agent Relay docs</a><a href="install.html">Install</a><a href="configuration.html">Configuration</a><a href="telegram-plugin-token-required-windows.html">Token error</a><a href="faq.html">FAQ</a></div></header>
+<main class="wrap">
+<h1>"TELEGRAM_BOT_TOKEN required" on Windows, with the token already in .env</h1>
+<p class="lead">In version 0.0.7 of Anthropic's official Claude Code Telegram plugin, a <code>.env</code> file with Windows line endings (CRLF)
+or a byte-order mark is not read, so the plugin reports that the token is missing. Save the file as UTF-8 without BOM, with LF line endings.</p>
+<p class="meta">Checked 2026-12-07 against the plugin source (<code>external_plugins/telegram/server.ts</code>). This page is about that plugin, not about
+the relay documented on this site.</p>
+
+<h2>The error</h2>
+<pre><code>telegram channel: TELEGRAM_BOT_TOKEN required
+  set in &lt;your .env path&gt;
+  format: TELEGRAM_BOT_TOKEN=123456789:AAH...</code></pre>
+<h2>The fix (PowerShell)</h2>
+<pre><code>$p = &quot;$HOME\.claude\channels\telegram\.env&quot;
+$lines = Get-Content -LiteralPath $p
+[IO.File]::WriteAllText($p, ($lines -join &quot;`n&quot;) + &quot;`n&quot;)</code></pre>
+<p>Then restart your Claude Code session: the plugin reads the file once, when it starts. If you set <code>TELEGRAM_STATE_DIR</code> or
+<code>CLAUDE_CONFIG_DIR</code>, point <code>$p</code> at the <code>.env</code> in that location instead.</p>
+<p>In an editor that shows line endings (for example VS Code's status bar), you can instead switch <code>CRLF</code> to <code>LF</code> and the
+encoding to <code>UTF-8</code>, then save.</p>
+
+<h2>Why it happens</h2>
+<p>The plugin splits the file on <code>\n</code> only and matches each line with this expression:</p>
+<pre><code>line.match(/^(\w+)=(.*)$/)</code></pre>
+<p>With CRLF, each line still ends in <code>\r</code>. In JavaScript, <code>.</code> does not match <code>\r</code>, so <code>$</code> is never
+reached and the whole line is skipped. A byte-order mark fails differently: it sits before <code>TELEGRAM</code>, and <code>\w</code> does not
+match it.</p>
+
+<h2>Which ways of writing the file fail</h2>
+<p>We created a one-line file with a fake token in each way, then ran the plugin's parsing loop on it with Node 24. (The plugin itself runs on
+Bun; we did not run it under Bun.)</p>
+<div class="scroll"><table><thead><tr><th>How the file was written</th><th>What is in it</th><th>Token read?</th></tr></thead><tbody><tr><td>Windows PowerShell 5.1, <code>Set-Content</code></td><td>CRLF</td><td>No</td></tr><tr><td>Windows PowerShell 5.1, <code>Set-Content -Encoding utf8</code></td><td>BOM and CRLF</td><td>No</td></tr><tr><td>Windows PowerShell 5.1, <code>&gt;</code></td><td>UTF-16</td><td>No</td></tr><tr><td>PowerShell 7.7, <code>Set-Content</code> or <code>&gt;</code></td><td>CRLF</td><td>No</td></tr><tr><td>cmd, <code>echo ... &gt; .env</code></td><td>CRLF</td><td>No</td></tr><tr><td>UTF-8 with BOM, LF</td><td>BOM</td><td>No</td></tr><tr><td>UTF-8, LF</td><td>LF</td><td>Yes</td></tr><tr><td>UTF-8, no line break at the end</td><td>no line break</td><td>Yes</td></tr></tbody></table></div>
+<p>After the three-line fix above, every one of these files was read, in both Windows PowerShell 5.1 and PowerShell 7.7.</p>
+<p>If the file is already UTF-8, LF and no BOM, line endings are not your problem: check the file's location, that the line starts exactly with
+<code>TELEGRAM_BOT_TOKEN=</code> with nothing before it, that the value has no quotes around it (they would become part of the token), and that an empty environment variable of the same name is not already set.</p>
+</main>
+<footer><div class="wrap"><p>This site is run by QuietFrame Labs, an independent maker of colour tools for video and small self-hosted software.</p><p>Not affiliated with or endorsed by Telegram, Anthropic or xAI.</p></div></footer>
+</body>
+</html>
