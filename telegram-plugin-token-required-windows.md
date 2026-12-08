@@ -19,10 +19,9 @@ telegram channel: TELEGRAM_BOT_TOKEN required
 The file holds a secret, so do not `cat` it into a terminal log or a chat with an AI agent. This prints only `True` or `False`:
 
 ```powershell
-$p = "$HOME\.claude\channels	elegram\.env"
+$p = "$HOME\.claude\channels\telegram\.env"
 $t = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($p))
-[bool]($t.Split("`n") | Where-Object { $_ -cmatch '^TELEGRAM_BOT_TOKEN=[^
-]+\z' })
+[bool]($t.Split("`n") | Where-Object { $_ -cmatch '^TELEGRAM_BOT_TOKEN=[^\r]+\z' })
 ```
 
 - `False`: the plugin cannot read a token from this file. Apply the fix below, then run the check again; it should print `True`.

@@ -23,10 +23,9 @@ the relay documented on this site.</p>
   format: TELEGRAM_BOT_TOKEN=123456789:AAH...</code></pre>
 <h2>Check first, without printing your token</h2>
 <p>The file holds a secret, so do not print it into a terminal log or a chat with an AI agent. This prints only <code>True</code> or <code>False</code>:</p>
-<pre><code>$p = &quot;$HOME\.claude\channels	elegram\.env&quot;
+<pre><code>$p = &quot;$HOME\.claude\channels\telegram\.env&quot;
 $t = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($p))
-[bool]($t.Split(&quot;`n&quot;) | Where-Object { $_ -cmatch &#x27;^TELEGRAM_BOT_TOKEN=[^
-]+\z&#x27; })</code></pre>
+[bool]($t.Split(&quot;`n&quot;) | Where-Object { $_ -cmatch &#x27;^TELEGRAM_BOT_TOKEN=[^\r]+\z&#x27; })</code></pre>
 <p><code>False</code>: the plugin cannot read a token from this file. Apply the fix below, then run the check again; it should print <code>True</code>.
 <code>True</code>: this file is readable, so the cause is something else (see the last section). Do not rewrite it.</p>
 
